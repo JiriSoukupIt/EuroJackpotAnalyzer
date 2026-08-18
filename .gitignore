@@ -1,0 +1,27 @@
+# Python – virtuální prostředí
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# PyCharm / IntelliJ
+.idea/
+
+# Databáze a stažená pracovní data
+data/*.db
+data/*.csv
+data/*.xlsx
+
+# Vygenerované výstupy
+reports/*
+graphs/*
+
+# Zachovat samotné složky v Git repozitáři
+!reports/.gitkeep
+!graphs/.gitkeep
+
+# Operační systém
+.DS_Store
+Thumbs.db

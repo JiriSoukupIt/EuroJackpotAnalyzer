@@ -1,0 +1,24 @@
+{
+    "enable_sum": true,
+    "enable_odd_even": true,
+    "enable_low_high": true,
+    "enable_consecutive": true,
+    "enable_range": true,
+    "enable_decades": true,
+    "enable_repeat_last_draw": true,
+    "minimum_sum": 80,
+    "maximum_sum": 180,
+    "allowed_odd_counts": [
+        2,
+        3
+    ],
+    "allowed_low_counts": [
+        2,
+        3
+    ],
+    "maximum_consecutive_run": 2,
+    "maximum_repeated_from_last_draw": 2,
+    "minimum_range": 20,
+    "maximum_range": 49,
+    "maximum_numbers_in_one_decade": 3
+}

@@ -446,6 +446,36 @@ def show_repeats(repeats: Counter) -> None:
         )
 
 
+def get_analysis_data() -> dict:
+    """Vrátí základní statistickou analýzu pro GUI."""
+    draws = load_draws()
+
+    if not draws:
+        return {
+            "draw_count": 0,
+            "oldest_draw": None,
+            "newest_draw": None,
+            "main_frequencies": [],
+            "least_main_frequencies": [],
+            "euro_frequencies": [],
+        }
+
+    main_frequencies = calculate_main_frequencies(draws)
+    euro_frequencies = calculate_euro_frequencies(draws)
+
+    return {
+        "draw_count": len(draws),
+        "oldest_draw": draws[-1]["date"],
+        "newest_draw": draws[0]["date"],
+        "main_frequencies": main_frequencies.most_common(15),
+        "least_main_frequencies": sorted(
+            main_frequencies.items(),
+            key=lambda item: (item[1], item[0]),
+        )[:10],
+        "euro_frequencies": euro_frequencies.most_common(),
+    }
+
+
 def run_analysis() -> None:
     """Spustí základní analýzu historie EuroJackpotu."""
     print()

@@ -367,6 +367,136 @@ def show_falling_numbers(draw_count: int = 20) -> None:
         )
 
 
+def get_trends_data(draw_count: int = 20) -> dict:
+    """Vrátí trendová data pro GUI."""
+    draws = load_draws()
+
+    if not draws:
+        return {
+            "draw_count": 0,
+            "hot_main": [],
+            "hot_euro": [],
+            "cold_main": [],
+            "cold_euro": [],
+            "overdue_main": [],
+            "overdue_euro": [],
+            "rising_main": [],
+            "rising_euro": [],
+            "falling_main": [],
+            "falling_euro": [],
+        }
+
+    selected_draws = get_last_draws(draws, draw_count)
+
+    main_counter = Counter()
+    euro_counter = Counter()
+
+    for draw in selected_draws:
+        main_counter.update(draw["main"])
+        euro_counter.update(draw["euro"])
+
+    # Doplníme i čísla, která v období nepadla.
+    for number in range(1, 51):
+        main_counter.setdefault(number, 0)
+
+    for number in range(1, 13):
+        euro_counter.setdefault(number, 0)
+
+    hot_main = main_counter.most_common(15)
+    hot_euro = euro_counter.most_common()
+
+    cold_main = sorted(
+        main_counter.items(),
+        key=lambda item: (item[1], item[0]),
+    )[:15]
+
+    cold_euro = sorted(
+        euro_counter.items(),
+        key=lambda item: (item[1], item[0]),
+    )
+
+    # Jak dlouho číslo nepadlo.
+    main_delays = {}
+    euro_delays = {}
+
+    for number in range(1, 51):
+        delay = next(
+            (
+                index
+                for index, draw in enumerate(draws)
+                if number in draw["main"]
+            ),
+            len(draws),
+        )
+        main_delays[number] = delay
+
+    for number in range(1, 13):
+        delay = next(
+            (
+                index
+                for index, draw in enumerate(draws)
+                if number in draw["euro"]
+            ),
+            len(draws),
+        )
+        euro_delays[number] = delay
+
+    overdue_main = sorted(
+        main_delays.items(),
+        key=lambda item: (-item[1], item[0]),
+    )[:15]
+
+    overdue_euro = sorted(
+        euro_delays.items(),
+        key=lambda item: (-item[1], item[0]),
+    )
+
+    rising_main = []
+    rising_euro = []
+    falling_main = []
+    falling_euro = []
+
+    if len(draws) >= draw_count * 2:
+        main_trends, euro_trends = calculate_trends(
+            draws,
+            draw_count,
+        )
+
+        rising_main = sorted(
+            main_trends,
+            key=lambda item: (-item[1], item[0]),
+        )[:15]
+
+        rising_euro = sorted(
+            euro_trends,
+            key=lambda item: (-item[1], item[0]),
+        )
+
+        falling_main = sorted(
+            main_trends,
+            key=lambda item: (item[1], item[0]),
+        )[:15]
+
+        falling_euro = sorted(
+            euro_trends,
+            key=lambda item: (item[1], item[0]),
+        )
+
+    return {
+        "draw_count": len(selected_draws),
+        "hot_main": hot_main,
+        "hot_euro": hot_euro,
+        "cold_main": cold_main,
+        "cold_euro": cold_euro,
+        "overdue_main": overdue_main,
+        "overdue_euro": overdue_euro,
+        "rising_main": rising_main,
+        "rising_euro": rising_euro,
+        "falling_main": falling_main,
+        "falling_euro": falling_euro,
+    }
+
+
 def run_trends() -> None:
     """Zobrazí nabídku trendových analýz."""
     while True:

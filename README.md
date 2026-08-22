@@ -4,142 +4,156 @@ Autor: Jiří Soukup
 
 ## Popis
 
-EuroJackpot Analyzer je analytický nástroj napsaný v Pythonu.
+EuroJackpot Analyzer je statistický a studijní nástroj napsaný v Pythonu
+pro analýzu historických losování EuroJackpotu.
 
-Program pracuje s historií losování EuroJackpotu uloženou v databázi
-SQLite a provádí statistické analýzy historických výsledků.
-
-Databáze verze 1.0.0 obsahuje 981 losování od 23. 3. 2012
-do 14. 8. 2026.
-
-Součástí programu jsou statistické analýzy, generátory tiketů,
-analýza jednotlivých čísel, trendů a vzorů, filtry, grafy,
-textové reporty a diagnostika databáze.
+Program používá databázi SQLite a nabízí grafické uživatelské rozhraní
+(GUI) v jednotném tmavém černo-zlatém vzhledu. Aktuální počet uložených
+losování a datum posledního losování se zobrazují přímo v hlavním okně a
+mohou se měnit po aktualizaci databáze.
 
 Program neslouží k předpovídání budoucích losování a nezvyšuje
 matematickou pravděpodobnost výhry.
 
 ## Hlavní funkce
 
-- import historie z CSV
-- databáze SQLite
-- statistická analýza historických losování
-- generátor tiketů
-- chytrý generátor nejlépe hodnocených tiketů
-- analýza jednotlivých čísel
-- analýza trendů
-- analýza vzorů a kombinací
-- statistiky losování
-- nastavitelné filtry tiketů
-- hodnocení vlastního tiketu
-- tvorba textových reportů
-- tvorba grafů
-- diagnostika projektu a databáze
-- ruční přidání losování
+-   statistická analýza historických losování
+-   chytrý generátor tiketů
+-   analýza trendů čísel
+-   grafické výstupy
+-   nastavitelné filtry tiketů
+-   zobrazení posledních losování
+-   diagnostika databáze
+-   automatické stažení a aktualizace historie losování
+-   ochrana proti opakovanému vložení již existujících losování
+-   ukládání reportů z chytrého generátoru
 
-## Automatická aktualizace
+## Grafické rozhraní
 
-Automatické stahování výsledků je ve verzi 1.0.0 záměrně vypnuto.
+Hlavní GUI se spouští přes `main.py`.
 
-Důvodem je ochrana ověřené historie před přepsáním neúplnými
-nebo nekonzistentními daty z externího zdroje.
+Hlavní nabídka obsahuje:
 
-Program používá ověřený soubor:
+-   Statistická analýza
+-   Chytrý generátor tiketů
+-   Trendy čísel
+-   Grafy
+-   Filtry tiketů
+-   Poslední losování
+-   Diagnostika
+-   O programu
+-   Aktualizovat losování
+-   Ukončit program
 
-data/eurojackpot.csv
+`gui.py` obsahuje grafické rozhraní aplikace.
 
-Automatická aktualizace z nového ověřeného zdroje je plánována
-pro některou z dalších verzí programu.
+Původní konzolová varianta programu je zachována v `console.py`.
 
-## Data
+## Aktualizace losování
 
-Master historie ve verzi 1.0.0 obsahuje:
+Tlačítko **Aktualizovat losování** stáhne dostupnou historii, připraví
+CSV a importuje chybějící tahy do databáze.
 
-- počet losování: 981
-- první losování: 2012-03-23
-- poslední losování: 2026-08-14
+Importer rozlišuje:
 
-Historie byla sestavena ze dvou zdrojových datových sad.
+-   nově přidaná losování
+-   již existující losování
+-   chybné řádky
 
-Jejich překrývající se období bylo vzájemně porovnáno.
-Kontrola 209 společných losování nezjistila žádný rozdíl.
+Existující losování nejsou přidána podruhé.
 
-Program obsahuje diagnostiku, která kontroluje například:
+Po úspěšné aktualizaci se v hlavním okně automaticky obnoví počet
+losování a datum posledního uloženého tahu.
 
-- počet losování
-- první a poslední datum
-- duplicitní data
-- duplicity čísel uvnitř losování
-- platné rozsahy hlavních čísel
-- platné rozsahy Euročísel
+## Data a diagnostika
 
-## Jak generátor funguje
+Data jsou uložena v SQLite databázi a v pracovních souborech ve složce
+`data/`.
 
-Program nevytváří pouze jeden náhodný tiket.
+Diagnostika kontroluje zejména:
 
-Při chytrém generování nejprve vytvoří velké množství kandidátních
-kombinací. Kandidáti procházejí nastavenými filtry a statistickým
-hodnocením založeným na historických datech.
+-   počet losování
+-   první a poslední datum
+-   duplicitní data
+-   duplicity čísel uvnitř losování
+-   platné rozsahy hlavních čísel
+-   platné rozsahy Euročísel
 
-Následně program vybere několik nejlépe hodnocených a vzájemně
-odlišných tiketů.
+## Chytrý generátor
 
-Statistické hodnocení však neznamená předpověď budoucího losování.
+Chytrý generátor nejprve vytváří velké množství kandidátních kombinací.
+Kandidáti procházejí nastavenými filtry a statistickým hodnocením
+založeným na historických datech.
 
-Každá platná kombinace má při losování stejnou matematickou
-pravděpodobnost výhry.
+Z kandidátů následně vybere požadovaný počet nejlépe hodnocených a
+vzájemně odlišných tiketů.
+
+Výchozí nastavení:
+
+-   počet kandidátů: 25 000
+-   počet výsledných tiketů: 6
+
+Výsledek zobrazuje hlavní čísla, Euročísla, skóre, součet a počet
+splněných filtrů. Výsledky lze uložit do reportu.
+
+Statistické hodnocení není předpověď budoucího losování. Každá platná
+kombinace má při losování stejnou matematickou pravděpodobnost.
 
 ## Struktura projektu
 
-main.py
-- hlavní spuštění programu a menu
+`main.py`\
+- hlavní vstup do grafické aplikace
 
-modules/
+`gui.py`\
+- grafické uživatelské rozhraní
+
+`console.py`\
+- zachovaná konzolová varianta programu
+
+`modules/`\
 - jednotlivé moduly programu
 
-data/
-- databáze SQLite
-- master CSV
-- nastavení filtrů
-- zdrojová data
+`data/`\
+- databáze SQLite - CSV historie - nastavení filtrů - pracovní datové
+soubory
 
-reports/
+`reports/`\
 - vytvořené textové reporty
 
-graphs/
+`graphs/`\
 - vytvořené grafy
 
-requirements.txt
+`requirements.txt`\
 - externí Python knihovny potřebné pro projekt
 
-USER_GUIDE.md
-- podrobnější návod k používání programu
+`USER_GUIDE.md`\
+- uživatelský návod
 
 ## Požadavky
 
-Python 3.13 nebo novější
+Projekt používá Python a externí knihovny uvedené v `requirements.txt`:
 
-Externí knihovny jsou uvedeny v:
-
-requirements.txt
+-   requests
+-   matplotlib
+-   openpyxl
 
 Instalace:
 
-python -m pip install -r requirements.txt
+    python -m pip install -r requirements.txt
 
 ## Spuštění
 
 Spusť:
 
-python main.py
+    python main.py
 
-nebo spusť soubor main.py přímo z PyCharmu.
+nebo spusť soubor `main.py` přímo z PyCharmu.
 
 ## Verze
 
 EuroJackpot Analyzer v1.0.0
 
-První stabilní verze programu.
+První stabilní GUI verze programu.
 
 ## Licence
 

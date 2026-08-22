@@ -8,10 +8,7 @@ from modules.analysis import (
     calculate_euro_frequencies,
     calculate_sums,
 )
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-GRAPHS_DIR = BASE_DIR / "graphs"
+from modules.config import GRAPHS_DIR
 
 
 def create_main_frequency_graph(draws: list[dict]) -> Path:
@@ -31,7 +28,7 @@ def create_main_frequency_graph(draws: list[dict]) -> Path:
     plt.xticks(numbers)
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig(output_file, dpi=200)
+    plt.savefig(output_file, dpi=200, bbox_inches="tight", pad_inches=0.15)
     plt.close()
 
     return output_file
@@ -54,7 +51,7 @@ def create_euro_frequency_graph(draws: list[dict]) -> Path:
     plt.xticks(numbers)
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig(output_file, dpi=200)
+    plt.savefig(output_file, dpi=200, bbox_inches="tight", pad_inches=0.15)
     plt.close()
 
     return output_file
@@ -73,7 +70,7 @@ def create_sum_distribution_graph(draws: list[dict]) -> Path:
     plt.ylabel("Počet losování")
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig(output_file, dpi=200)
+    plt.savefig(output_file, dpi=200, bbox_inches="tight", pad_inches=0.15)
     plt.close()
 
     return output_file

@@ -3,11 +3,11 @@ from pathlib import Path
 from modules.config import (
     PROGRAM_NAME,
     PROGRAM_VERSION,
+    REPORTS_DIR,
 )
 from collections import Counter
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-REPORT_DIR = BASE_DIR / "reports" / "tickets"
+REPORT_DIR = REPORTS_DIR / "tickets"
 
 
 def format_number_word(count: int) -> str:

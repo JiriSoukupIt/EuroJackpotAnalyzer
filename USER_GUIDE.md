@@ -4,239 +4,224 @@
 
 Autor: Jiří Soukup
 
----
-
 ## 1. Spuštění programu
 
 Spusť:
 
-python main.py
+    python main.py
 
-nebo spusť soubor `main.py` přímo z PyCharmu.
+nebo spusť `main.py` přímo z PyCharmu.
 
-Po spuštění program zobrazí hlavní menu, počet losování
-v databázi a datum posledního uloženého losování.
+Po spuštění se otevře hlavní grafické okno EuroJackpot Analyzeru. V
+horní části je zobrazen aktuální počet losování v databázi a datum
+posledního uloženého losování.
 
-Databáze verze 1.0.0 obsahuje:
+Tyto údaje nejsou pevné --- mění se podle aktuálního obsahu databáze.
 
-- 981 losování
-- první losování: 2012-03-23
-- poslední losování: 2026-08-14
+## 2. Hlavní nabídka
 
----
+Hlavní okno obsahuje tato tlačítka:
 
-## 2. Hlavní menu
+-   **Statistická analýza**
+-   **Chytrý generátor tiketů**
+-   **Trendy čísel**
+-   **Grafy**
+-   **Filtry tiketů**
+-   **Poslední losování**
+-   **Diagnostika**
+-   **O programu**
+-   **Aktualizovat losování**
+-   **Ukončit program**
 
-Program nabízí tyto funkce:
+## 3. Aktualizovat losování
 
-1 - Stáhnout nejnovější data  
-2 - Importovat CSV do databáze  
-3 - Aktualizovat data automaticky  
-4 - Zobrazit poslední losování  
-5 - Ručně přidat losování  
-6 - Spustit statistickou analýzu  
-7 - Spustit generátor tiketů  
-8 - Vytvořit textový report  
-9 - Vytvořit grafy  
-10 - Analýza jednoho čísla  
-11 - Ohodnotit vlastní tiket  
-12 - Chytrý generátor nejlepších tiketů  
-13 - Trendy čísel  
-14 - Vzory a kombinace  
-15 - Statistiky losování  
-16 - Filtry tiketů  
-20 - Diagnostika projektu  
-0 - Ukončit program
+Tlačítko **Aktualizovat losování** slouží k doplnění nejnovější dostupné
+historie do databáze.
 
----
+Program:
 
-## 3. Aktualizace dat
+1.  stáhne historii losování,
+2.  připraví data pro import,
+3.  porovná je s databází,
+4.  přidá pouze chybějící losování,
+5.  přeskočí již existující záznamy,
+6.  oznámí počet nových, existujících a chybných záznamů,
+7.  obnoví počet losování a datum posledního tahu v hlavním okně.
 
-Automatické stahování dat je ve verzi 1.0.0
-záměrně vypnuto.
+Opakované spuštění aktualizace nemá vytvářet duplicity.
 
-Volby 1 a 3 proto zobrazí informaci, že automatické
-stahování není dostupné.
+Při problému se stažením nebo zpracováním dat program zobrazí chybové
+hlášení.
 
-Důvodem je ochrana ověřené historie před přepsáním
-neúplnými nebo nekonzistentními daty z externího zdroje.
+## 4. Statistická analýza
 
-Program používá ověřený soubor:
+Tlačítko **Statistická analýza** otevře přehled historických četností.
 
-data/eurojackpot.csv
+K dispozici jsou záložky například pro:
 
-Volbu 2 používej pro import tohoto CSV do databáze.
+-   nejčastější čísla,
+-   nejméně častá čísla,
+-   Euročísla.
 
-Pokud jsou všechna losování již v databázi, importer je
-rozpozná jako duplicity a znovu je nepřidá.
+Tabulky zobrazují pořadí, číslo a počet výskytů.
 
-Nové losování lze ve verzi 1.0.0 přidat také ručně
-pomocí volby 5.
+Historická četnost nepředpovídá budoucí losování.
 
----
+## 5. Trendy čísel
 
-## 4. Zobrazení posledních losování
+Okno **Trendy čísel** pracuje s novější částí historie a rozděluje
+výsledky do přehledů:
 
-Vyber:
+-   žhavá čísla,
+-   studená čísla,
+-   čísla, která dlouho nepadla,
+-   rostoucí trend,
+-   klesající trend.
 
-4 - Zobrazit poslední losování
+Hlavní čísla a Euročísla jsou zobrazena odděleně.
 
-Program zobrazí posledních 20 uložených tahů včetně
-hlavních čísel a Euročísel.
+Trendy jsou pouze statistickým popisem historických výsledků.
 
----
+## 6. Grafy
 
-## 5. Ruční přidání losování
+Tlačítko **Grafy** otevře grafické přehledy vytvořené z historie
+losování.
 
-Vyber:
+Grafy zahrnují například:
 
-5 - Ručně přidat losování
+-   hlavní čísla,
+-   Euročísla,
+-   rozdělení součtů pěti hlavních čísel.
 
-Program požádá o:
+Grafické výstupy vycházejí z uložené historie.
 
-- datum ve formátu RRRR-MM-DD
-- 5 hlavních čísel
-- 2 Euročísla
+## 7. Filtry tiketů
 
-Program kontroluje počet čísel, jejich rozsah a duplicity.
+Okno **Filtry tiketů** umožňuje zapínat a nastavovat pravidla používaná
+při hodnocení kombinací.
 
----
+Filtry zahrnují například:
 
-## 6. Statistické funkce
+-   minimální a maximální součet,
+-   lichá a sudá čísla,
+-   nízká a vysoká čísla,
+-   po sobě jdoucí čísla,
+-   minimální a maximální rozpětí,
+-   počet čísel v jedné desítkové skupině,
+-   opakování čísel z posledního tahu.
 
-Volby 6 až 16 obsahují jednotlivé analytické nástroje.
+Součástí okna je také možnost zadat vlastní pětici hlavních čísel a
+nechat ji vyhodnotit.
 
-Je možné například:
+Nastavení filtrů je uloženo v `data/filters.json`.
 
-- analyzovat historická losování
-- sledovat četnosti a trendy
-- analyzovat jednotlivá čísla
-- zkoumat vzory kombinací
-- hodnotit vlastní tiket
-- používat filtry
-- generovat kandidátní tikety
-- vytvářet grafy a textové reporty
+## 8. Poslední losování
 
----
+Tlačítko **Poslední losování** zobrazí nejnovější tahy uložené v
+databázi včetně hlavních čísel a Euročísel.
 
-## 7. Chytrý generátor
-
-Vyber:
-
-12 - Chytrý generátor nejlepších tiketů
-
-Výchozí nastavení programu:
-
-Počet kandidátů:
-
-25000
-
-Počet výsledných tiketů:
-
-6
-
-Program vytvoří velké množství kandidátních kombinací,
-provede jejich filtrování a statistické hodnocení
-a vybere několik nejlépe hodnocených tiketů.
-
-Výpočet může podle výkonu počítače chvíli trvat.
-
-Výsledky mohou být uloženy také do reportu.
-
----
-
-## 8. Filtry tiketů
-
-Vyber:
-
-16 - Filtry tiketů
-
-Filtry umožňují omezovat například:
-
-- součet hlavních čísel
-- poměr lichých a sudých čísel
-- poměr nízkých a vysokých čísel
-- dlouhé řady po sobě jdoucích čísel
-- rozpětí kombinace
-- počet čísel v jedné desítkové skupině
-- opakování čísel z posledního losování
-
-Nastavení je uloženo v:
-
-data/filters.json
-
----
+Po aktualizaci databáze se zde používají nově uložená data.
 
 ## 9. Diagnostika
 
-Vyber:
+Okno **Diagnostika projektu** kontroluje stav databáze.
 
-20 - Diagnostika projektu
+Zobrazuje například:
 
-Diagnostika kontroluje:
+-   databázový soubor,
+-   počet losování,
+-   první losování,
+-   poslední losování,
+-   duplicitní data,
+-   vadný počet čísel,
+-   duplicity čísel v tahu,
+-   čísla mimo povolený rozsah.
 
-- potřebné složky
-- databázi
-- nastavení filtrů
-- počet losování
-- první a poslední datum
-- duplicitní data
-- duplicity čísel v jednom tahu
-- čísla mimo povolený rozsah
+Pokud kontroly projdou, program zobrazí informaci, že databáze je
+konzistentní.
 
-U správné databáze verze 1.0.0 má diagnostika zobrazit:
+Diagnostiku je vhodné spustit po větší aktualizaci dat nebo při
+podezření na problém.
 
-Počet losování: 981  
-První losování: 2012-03-23  
-Poslední losování: 2026-08-14
+## 10. Chytrý generátor tiketů
 
-a závěr:
+Tlačítko **Chytrý generátor tiketů** otevře hlavní generátor kombinací.
 
-Databáze je konzistentní.
+Výchozí nastavení:
 
----
+-   počet kandidátů: **25 000**
+-   počet výsledných tiketů: **6**
 
-## 10. Reporty a grafy
+Po stisknutí **Generovat** program vytváří kandidátní kombinace,
+kontroluje je pomocí filtrů a statisticky je hodnotí.
 
-Textové výstupy jsou ukládány do složky:
+Po dokončení zobrazí informace o průběhu, například počet pokusů,
+přijatých a vyřazených kandidátů.
 
-reports/
+Výsledná tabulka obsahuje:
+
+-   hlavní čísla,
+-   Euročísla,
+-   skóre,
+-   součet,
+-   počet splněných filtrů.
+
+Tlačítko **Uložit report** uloží výsledky generování do reportu.
+
+Výpočet může podle počtu kandidátů a výkonu počítače chvíli trvat.
+
+## 11. O programu
+
+Tlačítko **O programu** zobrazí základní informace o aplikaci, autorovi
+a verzi.
+
+## 12. Ukončení programu
+
+Tlačítko **Ukončit program** zavře hlavní aplikaci.
+
+Jednotlivá pomocná okna mají vlastní tlačítko **Zavřít**.
+
+## 13. Reporty a grafy
+
+Textové reporty jsou ukládány do složky:
+
+`reports/`
 
 Grafické výstupy jsou ukládány do složky:
 
-graphs/
+`graphs/`
 
----
+## 14. Konzolová varianta
 
-## 11. Doporučený postup ve verzi 1.0.0
+Původní konzolová varianta programu je zachována v souboru:
 
-Před analýzou můžeš nejprve spustit:
+`console.py`
 
-20 - Diagnostika projektu
+Běžné používání hotové GUI aplikace probíhá přes `main.py`.
 
-Tím ověříš stav databáze.
+## 15. Doporučený postup
 
-Potom můžeš používat jednotlivé analytické funkce
-nebo chytrý generátor.
+Pro běžné použití:
 
-Po přidání nového losování je vhodné diagnostiku
-spustit znovu.
+1.  spusť `main.py`,
+2.  podle potřeby použij **Aktualizovat losování**,
+3.  případně spusť **Diagnostiku**,
+4.  používej statistické nástroje, trendy, grafy a filtry,
+5.  v případě zájmu spusť **Chytrý generátor tiketů**,
+6.  požadované výsledky ulož do reportu.
 
----
-
-## 12. Důležité upozornění
+## 16. Důležité upozornění
 
 EuroJackpot Analyzer je statistický a studijní nástroj.
 
 Program neumí předpovídat budoucí losování.
 
-Statisticky zajímavá nebo dobře hodnocená kombinace
-nemá kvůli hodnocení programu vyšší matematickou
-pravděpodobnost vylosování.
+Statisticky zajímavá nebo dobře hodnocená kombinace nemá kvůli hodnocení
+programu vyšší matematickou pravděpodobnost vylosování.
 
-Každá platná kombinace má při losování stejnou
-matematickou pravděpodobnost.
+Každá platná kombinace má při losování stejnou matematickou
+pravděpodobnost.
 
----
+------------------------------------------------------------------------
 
 EuroJackpot Analyzer v1.0.0

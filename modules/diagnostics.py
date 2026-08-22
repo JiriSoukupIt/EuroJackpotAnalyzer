@@ -8,26 +8,32 @@ from modules.config import (
 )
 
 
-def show_status(name: str, exists: bool) -> None:
-    """Zobrazí stav kontrolované položky."""
-    symbol = "✓" if exists else "✗"
-    state = "OK" if exists else "CHYBÍ"
+def get_diagnostics_data() -> dict:
+    """Vrátí diagnostická data projektu a databáze."""
+    result = {
+        "data_dir_ok": DATA_DIR.exists(),
+        "reports_dir_ok": REPORTS_DIR.exists(),
+        "graphs_dir_ok": GRAPHS_DIR.exists(),
+        "database_ok": DATABASE_FILE.exists(),
+        "filters_ok": FILTERS_FILE.exists(),
+        "database_name": DATABASE_FILE.name,
+        "draw_count": 0,
+        "oldest_draw": None,
+        "newest_draw": None,
+        "duplicate_dates": 0,
+        "invalid_draws": 0,
+        "duplicate_numbers": 0,
+        "invalid_ranges": 0,
+        "consistent": False,
+    }
 
-    print(f"{symbol} {name}: {state}")
+    if not DATABASE_FILE.exists():
+        return result
 
-
-def check_database_data() -> None:
-    """Provede kontrolu konzistence losování v databázi."""
     draws = get_all_draws()
 
     if not draws:
-        print("Databáze neobsahuje žádná losování.")
-        return
-
-    duplicate_dates = 0
-    invalid_draws = 0
-    duplicate_numbers = 0
-    invalid_ranges = 0
+        return result
 
     seen_dates = set()
 
@@ -47,105 +53,121 @@ def check_database_data() -> None:
             draw["euro_2"],
         ]
 
-        # Kontrola duplicitního data
         if draw_date in seen_dates:
-            duplicate_dates += 1
+            result["duplicate_dates"] += 1
 
         seen_dates.add(draw_date)
 
-        # Kontrola počtu čísel
         if len(main_numbers) != 5 or len(euro_numbers) != 2:
-            invalid_draws += 1
+            result["invalid_draws"] += 1
 
-        # Kontrola duplicit čísel v jednom tahu
         if (
             len(set(main_numbers)) != 5
             or len(set(euro_numbers)) != 2
         ):
-            duplicate_numbers += 1
+            result["duplicate_numbers"] += 1
 
-        # Kontrola povoleného rozsahu
-        main_range_ok = all(
-            1 <= number <= 50
-            for number in main_numbers
-        )
+        if not all(1 <= number <= 50 for number in main_numbers):
+            result["invalid_ranges"] += 1
 
-        euro_range_ok = all(
-            1 <= number <= 12
-            for number in euro_numbers
-        )
+        if not all(1 <= number <= 12 for number in euro_numbers):
+            result["invalid_ranges"] += 1
 
-        if not main_range_ok or not euro_range_ok:
-            invalid_ranges += 1
+    result["draw_count"] = len(draws)
+    result["newest_draw"] = draws[0]["draw_date"]
+    result["oldest_draw"] = draws[-1]["draw_date"]
 
-    newest_draw = draws[0]["draw_date"]
-    oldest_draw = draws[-1]["draw_date"]
+    result["consistent"] = (
+        result["duplicate_dates"] == 0
+        and result["invalid_draws"] == 0
+        and result["duplicate_numbers"] == 0
+        and result["invalid_ranges"] == 0
+    )
+
+    return result
+
+
+def show_status(name: str, exists: bool) -> None:
+    """Zobrazí stav kontrolované položky."""
+    symbol = "✓" if exists else "✗"
+    state = "OK" if exists else "CHYBÍ"
+
+    print(f"{symbol} {name}: {state}")
+
+
+def run_diagnostics() -> None:
+    """Provede kompletní konzolovou kontrolu projektu."""
+    data = get_diagnostics_data()
+
+    print()
+    print("=" * 65)
+    print("DIAGNOSTIKA PROJEKTU")
+    print("=" * 65)
+
+    show_status("Složka data", data["data_dir_ok"])
+    show_status("Složka reports", data["reports_dir_ok"])
+    show_status("Složka graphs", data["graphs_dir_ok"])
+    show_status(
+        f"Databáze {data['database_name']}",
+        data["database_ok"],
+    )
+    show_status("Nastavení filters.json", data["filters_ok"])
+
+    print()
+
+    if not data["database_ok"]:
+        print("Databáze chybí.")
+        print("=" * 65)
+        return
+
+    print(
+        f"Počet losování v databázi: "
+        f"{data['draw_count']}"
+    )
 
     print()
     print("=" * 65)
     print("KONTROLA DAT")
     print("=" * 65)
 
-    print(f"Počet losování:              {len(draws)}")
-    print(f"První losování:              {oldest_draw}")
-    print(f"Poslední losování:           {newest_draw}")
+    print(
+        f"Počet losování:              "
+        f"{data['draw_count']}"
+    )
+    print(
+        f"První losování:              "
+        f"{data['oldest_draw']}"
+    )
+    print(
+        f"Poslední losování:           "
+        f"{data['newest_draw']}"
+    )
 
     print()
-    print(f"Duplicitní data:             {duplicate_dates}")
-    print(f"Vadný počet čísel:           {invalid_draws}")
-    print(f"Duplicity čísel v tahu:      {duplicate_numbers}")
-    print(f"Čísla mimo povolený rozsah:  {invalid_ranges}")
+
+    print(
+        f"Duplicitní data:             "
+        f"{data['duplicate_dates']}"
+    )
+    print(
+        f"Vadný počet čísel:           "
+        f"{data['invalid_draws']}"
+    )
+    print(
+        f"Duplicity čísel v tahu:      "
+        f"{data['duplicate_numbers']}"
+    )
+    print(
+        f"Čísla mimo povolený rozsah:  "
+        f"{data['invalid_ranges']}"
+    )
 
     print()
 
-    if (
-        duplicate_dates == 0
-        and invalid_draws == 0
-        and duplicate_numbers == 0
-        and invalid_ranges == 0
-    ):
+    if data["consistent"]:
         print("✓ Databáze je konzistentní.")
     else:
         print("✗ Databáze obsahuje problémy.")
-
-
-def run_diagnostics() -> None:
-    """Provede kompletní kontrolu projektu."""
-    print()
-    print("=" * 65)
-    print("DIAGNOSTIKA PROJEKTU")
-    print("=" * 65)
-
-    show_status("Složka data", DATA_DIR.exists())
-    show_status("Složka reports", REPORTS_DIR.exists())
-    show_status("Složka graphs", GRAPHS_DIR.exists())
-    show_status(
-        f"Databáze {DATABASE_FILE.name}",
-        DATABASE_FILE.exists(),
-    )
-    show_status(
-        "Nastavení filters.json",
-        FILTERS_FILE.exists(),
-    )
-
-    print()
-
-    if DATABASE_FILE.exists():
-        try:
-            draw_count = count_draws()
-            print(f"Počet losování v databázi: {draw_count}")
-
-            check_database_data()
-
-        except Exception as error:
-            print(
-                f"Databázi se nepodařilo zkontrolovat: {error}"
-            )
-
-    else:
-        print(
-            "Počet losování nelze zjistit – databáze chybí."
-        )
 
     print("=" * 65)
 

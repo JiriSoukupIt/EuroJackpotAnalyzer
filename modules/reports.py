@@ -2,9 +2,9 @@ from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
 from modules.analysis import run_analysis
+from modules.config import REPORTS_DIR as BASE_REPORTS_DIR
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-REPORTS_DIR = BASE_DIR / "reports" / "analysis"
+REPORTS_DIR = BASE_REPORTS_DIR / "analysis"
 
 
 def create_text_report() -> Path:

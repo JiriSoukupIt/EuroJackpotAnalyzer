@@ -4,10 +4,16 @@ PROGRAM_VERSION = "1.0.0"
 
 from pathlib import Path
 from datetime import datetime
+import sys
 
 PROGRAM_START = datetime.now()
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+if getattr(sys, "frozen", False):
+    # Spuštěno jako EXE vytvořené PyInstallerem
+    BASE_DIR = Path(sys.executable).resolve().parent
+else:
+    # Spuštěno normálně z Pythonu / PyCharmu
+    BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEFAULT_CANDIDATE_COUNT = 25000
 DEFAULT_RESULT_COUNT = 6
